@@ -65,6 +65,7 @@ InvoiceAIAgent.onLoad = function (executionContext, selectedControl) {
         InvoiceAIAgent.initUI();
         InvoiceAIAgent.startNavigationWatcher();
         InvoiceAIAgent.refreshActiveContext();
+        setTimeout(function () { InvoiceAIAgent.refreshActiveContext(); }, 400);
       }
       return;
     }
@@ -1076,6 +1077,38 @@ InvoiceAIAgent.openDockedSidePane = function (targetUrl) {
     }, 20);
   } catch (e) {
     console.error("Error in openDockedSidePane:", e);
+  }
+};
+
+/**
+ * Dynamically synchronize Invoice sidepane and drawer when navigating between records
+ */
+InvoiceAIAgent.refreshActiveContext = function () {
+  try {
+    var topWin = (typeof window !== "undefined" && window.top) ? window.top : (typeof window !== "undefined" ? window : globalThis);
+    var targetDoc = topWin.document || document;
+    var ctx = InvoiceAIAgent.getContext(InvoiceAIAgent.currentFormContext);
+    if (!ctx || (!ctx.recordId && !ctx.recordName)) return;
+
+    var targetUrl = InvoiceAIAgent.WIDGET_URL +
+      "?id=" + encodeURIComponent(ctx.recordId || "") +
+      "&name=" + encodeURIComponent(ctx.recordName || "") +
+      "&customer=" + encodeURIComponent(ctx.customerName || "") +
+      "&total=" + encodeURIComponent(ctx.totalAmount || "") +
+      "&duedate=" + encodeURIComponent(ctx.dueDate || "") +
+      "&type=" + encodeURIComponent(ctx.entityName || "invoice");
+
+    var sideFrame = targetDoc.getElementById("d365-invoice-sidepane-frame");
+    if (sideFrame && ctx.recordId && sideFrame.src.indexOf(ctx.recordId) === -1) {
+      sideFrame.src = targetUrl;
+    }
+
+    var drawerFrame = targetDoc.getElementById("d365-invoice-ai-frame");
+    if (drawerFrame && ctx.recordId && drawerFrame.src.indexOf(ctx.recordId) === -1) {
+      drawerFrame.src = targetUrl;
+    }
+  } catch (e) {
+    console.warn("Notice in InvoiceAIAgent.refreshActiveContext:", e);
   }
 };
 
