@@ -153,9 +153,9 @@ InvoiceAIAgent.isInvoiceActive = function () {
     var topWin = window.top || window;
     var href = (topWin.location && topWin.location.href) || "";
 
-    // 1. Allow on Invoice or Quote Grid / List view (entitylist)
+    // 1. Allow on Invoice or Quote List/Grid view (entitylist), hide on other entity lists
     if (href.indexOf("pagetype=entitylist") !== -1) {
-      return (href.indexOf("etn=invoice") !== -1 || href.indexOf("etn=quote") !== -1);
+      return href.indexOf("etn=invoice") !== -1 || href.indexOf("etn=quote") !== -1;
     }
 
     // 2. If explicitly navigated to other entities (Leads, Contacts, Accounts, etc.) -> Return false!
@@ -383,11 +383,13 @@ InvoiceAIAgent.startNavigationWatcher = function () {
         var doc = topWin.document;
         var fab = doc.getElementById("d365-invoice-ai-fab");
         var drawer = doc.getElementById("d365-invoice-ai-drawer");
+        var topBtn = doc.getElementById("d365-topbar-invoice-ai-btn");
 
-        // Ensure Top-Bar button, FAB and Drawer exist without flashing
-        if (!doc.getElementById("d365-topbar-invoice-ai-btn") && typeof InvoiceAIAgent !== "undefined" && InvoiceAIAgent.injectTopBarButton) {
+        if (!topBtn && typeof InvoiceAIAgent !== "undefined" && InvoiceAIAgent.injectTopBarButton) {
           InvoiceAIAgent.injectTopBarButton();
         }
+
+        // Ensure FAB and Drawer exist without flashing
         if (!fab && typeof InvoiceAIAgent !== "undefined" && InvoiceAIAgent.initUI) {
           InvoiceAIAgent.initUI();
           fab = doc.getElementById("d365-invoice-ai-fab");
@@ -441,14 +443,28 @@ InvoiceAIAgent.getContext = function (primaryControl, selectedControl) {
   var totalAmount = "";
   var entityName = "invoice";
 
-  // Priority 0: Always extract active ID from top-level URL
+  // Priority 0: Always extract active ID from top-level URL (skip formContext on list view)
+  var isEntityListView = false;
   try {
     var href = (topWin.location && topWin.location.href) || "";
+    isEntityListView = href.indexOf("pagetype=entitylist") !== -1;
     var mId = href.match(/[?&]id=([a-f0-9\-]{36})/i);
     if (mId && mId[1]) {
       recordId = mId[1].replace(/[{}]/g, "");
     }
   } catch (eUrl) { }
+
+  if (isEntityListView) {
+    var listEntity = (href.indexOf("etn=quote") !== -1) ? "quote" : "invoice";
+    return {
+      recordId: "",
+      recordName: listEntity === "quote" ? "All Quotes" : "All Invoices",
+      customerName: "",
+      totalAmount: "",
+      dueDate: "",
+      entityName: listEntity
+    };
+  }
 
   // Priority 0.5: Direct DOM Header Extraction (Guarantees active record on screen!)
   try {
