@@ -1442,8 +1442,8 @@ class DynamicsService {
     let cleanId = String(quoteId || '').replace(/[{}]/g, '').trim();
     if (cleanId === 'null' || cleanId === 'undefined') cleanId = '';
 
-    let quote = null;
-    if (cleanId) {
+    let quote = customData.prefetchedQuote || null;
+    if (!quote && cleanId) {
       quote = await this.getQuoteById(cleanId);
     }
 

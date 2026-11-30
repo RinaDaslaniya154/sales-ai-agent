@@ -299,11 +299,13 @@ class InvoiceBrain {
         customerName: custName,
         email: foundQuote.customerEmail || context.email,
         discountPercent: discountVal,
-        dueDate: dueDateVal
+        dueDate: dueDateVal,
+        prefetchedQuote: foundQuote
       });
 
-      // Generate branded PDF
-      const pdfBuffer = await invoicePdfService.generateInvoicePDF({
+      // Cache data immediately so /download-pdf works right away; generate & attach PDF in background
+      global.invoicePdfCache.set(convRes.invoiceNumber, { data: convRes });
+      invoicePdfService.generateInvoicePDF({
         invoiceNumber: convRes.invoiceNumber,
         customerName: convRes.customerName,
         company: convRes.company,
@@ -311,17 +313,12 @@ class InvoiceBrain {
         items: convRes.items,
         discountPercent: convRes.discountPercent,
         status: 'ACTIVE'
-      });
-
-      global.invoicePdfCache.set(convRes.invoiceNumber, {
-        pdfBuffer,
-        data: convRes
-      });
-
-      // Attach PDF to invoice in Dynamics 365
-      if (convRes.invoiceId) {
-        dynamicsService.attachInvoicePdf(convRes.invoiceId, pdfBuffer, `${convRes.invoiceNumber}.pdf`).catch(e => console.error(e));
-      }
+      }).then((pdfBuffer) => {
+        global.invoicePdfCache.set(convRes.invoiceNumber, { pdfBuffer, data: convRes });
+        if (convRes.invoiceId) {
+          dynamicsService.attachInvoicePdf(convRes.invoiceId, pdfBuffer, `${convRes.invoiceNumber}.pdf`).catch(e => console.error(e));
+        }
+      }).catch(e => console.error('Background PDF generation error:', e));
 
       const invLink = convRes.invoiceId ? `[Invoice #${convRes.invoiceNumber}](d365:invoice:${convRes.invoiceId})` : `Invoice #${convRes.invoiceNumber}`;
       const custLink = convRes.invoiceId ? `[${convRes.customerName}](d365:invoice:${convRes.invoiceId})` : `**${convRes.customerName}**`;
