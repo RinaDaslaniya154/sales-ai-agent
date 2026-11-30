@@ -153,9 +153,9 @@ InvoiceAIAgent.isInvoiceActive = function () {
     var topWin = window.top || window;
     var href = (topWin.location && topWin.location.href) || "";
 
-    // 1. If on Grid / List view (entitylist), FAB should NOT stay on screen!
+    // 1. Allow on Invoice or Quote Grid / List view (entitylist)
     if (href.indexOf("pagetype=entitylist") !== -1) {
-      return false;
+      return (href.indexOf("etn=invoice") !== -1 || href.indexOf("etn=quote") !== -1);
     }
 
     // 2. If explicitly navigated to other entities (Leads, Contacts, Accounts, etc.) -> Return false!
@@ -384,7 +384,10 @@ InvoiceAIAgent.startNavigationWatcher = function () {
         var fab = doc.getElementById("d365-invoice-ai-fab");
         var drawer = doc.getElementById("d365-invoice-ai-drawer");
 
-        // Ensure FAB and Drawer exist without flashing
+        // Ensure Top-Bar button, FAB and Drawer exist without flashing
+        if (!doc.getElementById("d365-topbar-invoice-ai-btn") && typeof InvoiceAIAgent !== "undefined" && InvoiceAIAgent.injectTopBarButton) {
+          InvoiceAIAgent.injectTopBarButton();
+        }
         if (!fab && typeof InvoiceAIAgent !== "undefined" && InvoiceAIAgent.initUI) {
           InvoiceAIAgent.initUI();
           fab = doc.getElementById("d365-invoice-ai-fab");
