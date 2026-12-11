@@ -349,14 +349,14 @@ app.post('/api/invoice-agent/mark-paid', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  const renderBase = process.env.RENDER_URL || 'https://sales-ai-agent-sfn2.onrender.com';
-  const salesUrl = process.env.SALES_AGENT_URL || `${renderBase}/widget`;
-  const invoiceUrl = process.env.INVOICE_AGENT_URL || `${renderBase}/invoice`;
+  const appBase = process.env.APP_BASE_URL || process.env.RENDER_URL || 'https://webtual-sales-ai-agent-aec0fjdjezhphqh5.centralindia-01.azurewebsites.net';
+  const salesUrl = process.env.SALES_AGENT_URL || `${appBase}/widget`;
+  const invoiceUrl = process.env.INVOICE_AGENT_URL || `${appBase}/invoice`;
 
   console.log('========================================================');
   console.log(`🚀 Sales AI Agent Server running at: http://localhost:${PORT}`);
   console.log(`🌐 Local Test: http://localhost:${PORT}`);
-  console.log(`💼 Sales Agent Render URL:   ${salesUrl}`);
-  console.log(`📑 Invoice Agent Render URL: ${invoiceUrl}`);
+  console.log(`💼 Sales Agent Azure URL:   ${salesUrl}`);
+  console.log(`📑 Invoice Agent Azure URL: ${invoiceUrl}`);
   console.log('========================================================');
 });

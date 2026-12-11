@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
   <meta charset="utf-8" />
   <title>Sales AI Agent Host</title>
@@ -9,13 +10,16 @@
       margin: 0;
       padding: 0;
     }
-    html, body {
+
+    html,
+    body {
       width: 100%;
       height: 100%;
       overflow: hidden;
       background: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
+
     #agentFrame {
       width: 100%;
       height: 100%;
@@ -24,21 +28,20 @@
     }
   </style>
 </head>
+
 <body>
   <!--
     Active Render Live URLs:
-    - Sales Agent:   https://sales-ai-agent-sfn2.onrender.com/widget
-    - Invoice Agent: https://sales-ai-agent-sfn2.onrender.com/invoice
+    - Sales Agent:   https://webtual-sales-ai-agent-aec0fjdjezhphqh5.centralindia-01.azurewebsites.net/widget
+    - Invoice Agent: https://webtual-sales-ai-agent-aec0fjdjezhphqh5.centralindia-01.azurewebsites.net/invoice
   -->
-  <iframe 
-    id="agentFrame"
-    src="https://sales-ai-agent-sfn2.onrender.com/widget" 
+  <iframe id="agentFrame" src="https://webtual-sales-ai-agent-aec0fjdjezhphqh5.centralindia-01.azurewebsites.net/widget"
     allow="clipboard-read; clipboard-write; microphone"
     onload="console.log('Sales AI Agent widget loaded successfully')">
   </iframe>
 
   <script>
-    var RENDER_BASE = "https://sales-ai-agent-sfn2.onrender.com";
+    var RENDER_BASE = "https://webtual-sales-ai-agent-aec0fjdjezhphqh5.centralindia-01.azurewebsites.net";
     var SALES_AGENT_URL = RENDER_BASE + "/widget";
     var INVOICE_AGENT_URL = RENDER_BASE + "/invoice";
 
@@ -58,9 +61,10 @@
           }
         }
       }
-    } catch(e) {
+    } catch (e) {
       console.error('Error forwarding params:', e);
     }
   </script>
 </body>
+
 </html>

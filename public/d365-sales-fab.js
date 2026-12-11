@@ -17,9 +17,9 @@ if (typeof window !== "undefined") {
 }
 
 // Active Permanent Render Live URLs
-SalesAIAgent.BASE_TUNNEL_URL = "https://sales-ai-agent-sfn2.onrender.com";
-SalesAIAgent.SALES_AGENT_URL = "https://sales-ai-agent-sfn2.onrender.com/widget";
-SalesAIAgent.INVOICE_AGENT_URL = "https://sales-ai-agent-sfn2.onrender.com/invoice";
+SalesAIAgent.BASE_TUNNEL_URL = "https://webtual-sales-ai-agent-aec0fjdjezhphqh5.centralindia-01.azurewebsites.net";
+SalesAIAgent.SALES_AGENT_URL = "https://webtual-sales-ai-agent-aec0fjdjezhphqh5.centralindia-01.azurewebsites.net/widget";
+SalesAIAgent.INVOICE_AGENT_URL = "https://webtual-sales-ai-agent-aec0fjdjezhphqh5.centralindia-01.azurewebsites.net/invoice";
 SalesAIAgent.WIDGET_URL = SalesAIAgent.SALES_AGENT_URL;
 
 SalesAIAgent.currentFormContext = null;

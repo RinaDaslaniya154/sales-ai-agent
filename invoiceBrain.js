@@ -1,5 +1,5 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-const { OpenAI } = require('openai');
+const { OpenAI, AzureOpenAI } = require('openai');
 const dynamicsService = require('./dynamicsService');
 const emailService = require('./emailService');
 const invoicePdfService = require('./invoicePdfService');
@@ -32,10 +32,15 @@ Directives:
 
 class InvoiceBrain {
   constructor() {
+    this.azureEndpoint = (process.env.AZURE_OPENAI_ENDPOINT || '').replace(/\/+$/, '').trim();
+    this.azureKey = (process.env.AZURE_OPENAI_KEY || '').trim();
+    this.azureDeployment = (process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-4.1-mini').trim();
+    this.isAzureOpenAI = Boolean(this.azureEndpoint && this.azureKey && this.azureDeployment);
+
     this.geminiKey = process.env.GEMINI_API_KEY;
     this.openaiKey = process.env.OPENAI_API_KEY;
 
-    this.isOpenAI = Boolean(
+    this.isOpenAI = this.isAzureOpenAI || Boolean(
       this.openaiKey &&
       !this.openaiKey.includes('YOUR_') &&
       this.openaiKey.startsWith('sk-')
@@ -46,7 +51,16 @@ class InvoiceBrain {
       (this.geminiKey.startsWith('AQ.') || this.geminiKey.startsWith('AIza'))
     );
 
-    if (this.isOpenAI) {
+    if (this.isAzureOpenAI) {
+      this.openai = new AzureOpenAI({
+        endpoint: this.azureEndpoint,
+        apiKey: this.azureKey,
+        deployment: this.azureDeployment,
+        apiVersion: process.env.AZURE_OPENAI_API_VERSION || '2024-10-21',
+      });
+      this.modelName = this.azureDeployment;
+      console.log(`✅ Azure OpenAI Connected for Invoice AI Copilot (Deployment: ${this.modelName}).`);
+    } else if (this.isOpenAI) {
       this.openai = new OpenAI({ apiKey: this.openaiKey });
       this.modelName = 'gpt-4o';
       console.log('✅ OpenAI GPT-4o Connected for Invoice AI Copilot (Model: gpt-4o).');
