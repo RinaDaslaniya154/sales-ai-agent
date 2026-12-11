@@ -302,12 +302,13 @@ class AgentBrain {
     if (context.currentLeadEmail) session.currentLeadEmail = context.currentLeadEmail;
     if (context.userTimezone) session.userTimezone = context.userTimezone;
 
-    // Stream OpenAI directly when no fast-path intercepts, or fall back to processMessage
+    // Only stream tool-less chat for pure small-talk greetings; all CRM/action queries must go through processMessage (with Dynamics 365 fast-paths & tools)
     const msgTrimmed = userMessage.trim().toLowerCase();
-    const isInteractivePending = Boolean(session.pendingLeadToOpen || session.pendingDelete);
-    const looksLikeAction = /\b(create|add|log|delete|remove|schedule|book|task|todo|qualify|convert|invoice|brochure|pdf|update|change|set|find|search|who is|details|phone|email|company|website)\b/i.test(msgTrimmed);
+    const isInteractivePending = Boolean(session.pendingLeadToOpen || session.pendingDelete || session.pendingConvert);
+    const isSmallTalk = /^(hi|hello|hey|hii|good morning|good afternoon|good evening|thanks|thank you|thx|ok|okay|bye|goodbye)[\s!?.]*$/i.test(msgTrimmed);
+    const looksLikeAction = !isSmallTalk;
 
-    if (!isInteractivePending && !looksLikeAction && this.isOpenAI) {
+    if (!isInteractivePending && isSmallTalk && this.isOpenAI) {
       try {
         session.messages.push({ role: 'user', content: userMessage });
         const stream = await this.openai.chat.completions.create({
